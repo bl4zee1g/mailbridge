@@ -44,6 +44,7 @@ wrangler secret put ALLOWED_HOST       # e.g. mail.example.com
 wrangler secret put API_TOKEN          # openssl rand -hex 32
 wrangler secret put DISCORD_WEBHOOK    # optional
 wrangler secret put KUMA_PUSH_URL      # optional
+wrangler secret put PRIVATE_ADDRESSES  # optional, comma separated
 wrangler deploy
 ```
 
@@ -52,7 +53,7 @@ URL is the server's `CF_API_URL`. The API is only served to requests whose
 `cf-connecting-ip` is an A record of `ALLOWED_HOST`, and requires the shared
 `API_TOKEN`.
 
-Set `PRIVATE_ADDRESSES` in `worker/wrangler.jsonc` (comma separated) if you want
+Set `PRIVATE_ADDRESSES` as a Worker secret (or a `vars` entry) if you want
 notifications for some recipients to omit the mail body. `spam@<domain>` is a
 notification-only sink: mail to it is pushed to Discord and never stored.
 

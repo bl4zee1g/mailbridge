@@ -9,3 +9,6 @@ API_TOKEN=change-me
 DISCORD_WEBHOOK=
 # Optional Uptime Kuma push URL for the cron health check.
 KUMA_PUSH_URL=
+# Comma separated recipients whose notifications omit the mail content.
+# Keep in sync with the server's config.env PRIVATE_ADDRESSES.
+PRIVATE_ADDRESSES=

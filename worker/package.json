@@ -31,6 +31,9 @@
       },
       "KUMA_PUSH_URL": {
         "description": "Optional Uptime Kuma push URL; the minute cron reports whether queued mail is piling up."
+      },
+      "PRIVATE_ADDRESSES": {
+        "description": "Optional comma separated recipients whose Discord notifications omit the mail content. Keep in sync with the server's `config.env`."
       }
     }
   }

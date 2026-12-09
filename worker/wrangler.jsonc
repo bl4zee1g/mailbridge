@@ -17,10 +17,5 @@
       // replaces this with the real namespace id.
       "id": "00000000000000000000000000000000"
     }
-  ],
-  "vars": {
-    // Comma separated. Notifications for these addresses omit the mail content.
-    // Keep in sync with the server's config.env PRIVATE_ADDRESSES.
-    "PRIVATE_ADDRESSES": ""
-  }
+  ]
 }

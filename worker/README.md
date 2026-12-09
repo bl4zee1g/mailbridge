@@ -25,12 +25,13 @@ wrangler secret put ALLOWED_HOST           # mail.example.com
 wrangler secret put API_TOKEN              # openssl rand -hex 32
 wrangler secret put DISCORD_WEBHOOK        # optional
 wrangler secret put KUMA_PUSH_URL          # optional
+wrangler secret put PRIVATE_ADDRESSES      # optional, comma separated
 wrangler deploy
 ```
 
-`PRIVATE_ADDRESSES` (in `wrangler.jsonc`) is a comma separated list of recipients
-whose Discord notification omits the body; plus-addresses are stripped when
-matching. Keep it in sync with the server's `config.env`.
+`PRIVATE_ADDRESSES` is a comma separated list of recipients whose Discord
+notification omits the body; set it as a secret (or a `vars` entry). Plus-addresses
+are stripped when matching. Keep it in sync with the server's `config.env`.
 
 For local development, copy `.dev.vars.example` to `.dev.vars` and run
 `bun run dev`. `bun run check` typechecks.
