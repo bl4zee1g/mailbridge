@@ -69,8 +69,9 @@ In the Cloudflare dashboard, enable Email Routing for the domain, then either:
   address → action "Send to a Worker"), or
 - set the catch-all rule to the Worker.
 
-The Worker accepts whatever is routed to it; the server files everything not on
-`PRIVATE_ADDRESSES` as already read in `Trash`, so only chosen addresses light up.
+The Worker accepts whatever is routed to it; it marks mail to `PRIVATE_ADDRESSES`
+as private, and the server files everything else already read in `Trash`, so only
+chosen addresses light up.
 
 Outbound needs Cloudflare **Email Sending** enabled for the domain (it adds the
 DKIM/SPF records). Create an Email Sending token for the SMTP relay and put it in
@@ -116,15 +117,15 @@ Notable behavior:
 - The Worker stamps each queued message with a `private` flag computed from its
   `PRIVATE_ADDRESSES` secret, and the server files based on it: private recipients
   land unseen in `INBOX`, everything else is stored already read in `Trash`.
-  `PRIVATE_ADDRESSES` in `config.env` is only a fallback for messages queued
-  before that flag existed. `TRASH_SUBJECTS` adds case-insensitive subject rules
-  even for private recipients.
+  `TRASH_SUBJECTS` adds case-insensitive subject rules even for private recipients.
 - A message is deleted from Cloudflare only after its `.eml` file is fsynced and
   the SQLite row is committed; redelivery is deduplicated by KV id.
 - Incoming subjects are rewritten to `[To: <address>] <subject>` in the stored copy.
 - Outgoing sender: `[address]` at the start of the subject wins, then the address of
   a replied-to `[To: address]` mail, then `DEFAULT_FROM`. The tags are stripped
-  before sending, and Cloudflare rejects anything not on an onboarded domain.
+  before sending, and Cloudflare rejects anything not on an onboarded domain. This
+  lives on the server because outbound never touches the Worker; Email Sending
+  validates the domain, it has no default sender setting.
 - Login is a single account (argon2 hash), five failures per IP lock it for 15
   minutes; add fail2ban on the server journal for network-level bans.
 

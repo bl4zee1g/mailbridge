@@ -24,8 +24,8 @@ const clean = (s: string) => s.replace(/[\r\n<>\0]/g, "");
  * Order per message: fetch -> blob fsync + sqlite commit -> DELETE. A crash in between just re-fetches
  * and is deduplicated through the `ingested` table.
  *
- * Messages addressed to an address in PRIVATE_ADDRESSES stay unseen in INBOX unless their subject
- * matches TRASH_SUBJECTS; everything else is stored already read in Trash. The Discord push happens
+ * Messages the Worker marks `private` stay unseen in INBOX unless their subject matches
+ * TRASH_SUBJECTS; everything else is stored already read in Trash. The Discord push happens
  * in the worker and is unaffected.
  */
 export class Ingest {
@@ -64,10 +64,8 @@ export class Ingest {
 					console.error(`[ingest] could not tag subject of ${m.id}: ${e instanceof Error ? e.message : e}`);
 				}
 				const raw = Buffer.concat([Buffer.from(`Return-Path: <${clean(m.from)}>\r\nDelivered-To: ${clean(m.to)}\r\n`), tagged]);
-				// The Worker decides privacy (single source of truth); PRIVATE_ADDRESSES here is only
-				// the fallback for messages queued before the Worker stamped the flag.
-				const rcpt = clean(m.to);
-				const important = m.private ?? this.cfg.importantAddresses.has(rcpt.toLowerCase());
+				// The Worker decides privacy when it queues the message; the server just follows the flag.
+				const important = m.private === true;
 				let subject = "";
 				if (important && this.cfg.trashSubjects.length > 0) {
 					try {

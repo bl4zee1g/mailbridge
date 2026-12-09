@@ -27,8 +27,6 @@ export interface Config {
 	publicSmtpPort: number;
 	/** sender used when the subject of an outgoing mail does not name one */
 	defaultFrom: string;
-	/** inbound envelope recipients kept in INBOX; anything else is filed to Trash, already read */
-	importantAddresses: Set<string>;
 	/** TRASH_SUBJECTS: case-insensitive substrings; matching mail goes to Trash, already read, whatever the recipient */
 	trashSubjects: string[];
 	tlsCert: string;
@@ -48,16 +46,6 @@ function loadEnvFile(path: string): Record<string, string> {
 		out[m[1]!] = v;
 	}
 	return out;
-}
-
-/** PRIVATE_ADDRESSES: comma or whitespace separated, matched case-insensitively. */
-export function parseAddressList(value: string): Set<string> {
-	return new Set(
-		value
-			.split(/[\s,]+/)
-			.map((a) => a.trim().toLowerCase())
-			.filter(Boolean),
-	);
 }
 
 /** TRASH_SUBJECTS: comma separated substrings, matched case-insensitively. */
@@ -89,7 +77,6 @@ export function loadConfig(): Config {
 		cfApiToken: need("CF_API_TOKEN"),
 		cfSmtpToken: env.CF_SMTP_TOKEN ?? "",
 		defaultFrom: need("DEFAULT_FROM").toLowerCase(),
-		importantAddresses: parseAddressList(env.PRIVATE_ADDRESSES ?? ""),
 		trashSubjects: parseSubjectList(env.TRASH_SUBJECTS ?? ""),
 		pollSeconds: num("POLL_SECONDS", 10),
 		imapPort: num("IMAP_PORT", 1993),
