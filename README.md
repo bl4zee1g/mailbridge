@@ -19,11 +19,11 @@ client send -> server SMTP -> smtp.mx.cloudflare.net:465 (Cloudflare Email Sendi
 
 ## Repo layout
 
-| Path | What |
-| --- | --- |
-| `src/` | The Bun server: IMAP, SMTP submission, ingest, SQLite + `.eml` store |
-| `worker/` | The Cloudflare Worker: Email Routing handler, KV queue, polling API, Discord |
-| `config.env.example` | Server configuration template |
+| Path                 | What                                                                         |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `src/`               | The Bun server: IMAP, SMTP submission, ingest, SQLite + `.eml` store         |
+| `worker/`            | The Cloudflare Worker: Email Routing handler, KV queue, polling API, Discord |
+| `config.env.example` | Server configuration template                                                |
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bl4zee1g/mailbridge/tree/main/worker)
 
@@ -128,14 +128,3 @@ Notable behavior:
   validates the domain, it has no default sender setting.
 - Login is a single account (argon2 hash), five failures per IP lock it for 15
   minutes; add fail2ban on the server journal for network-level bans.
-
-## Security notes
-
-This is a single-user mail server. Run it on a host you control, keep
-`config.env` at mode 600, and only expose the ports you need. The Worker API is
-IP-restricted to the host named in `ALLOWED_HOST` and token-authenticated, but the
-KV queue holds plaintext mail until the server drains it.
-
-## License
-
-MIT
