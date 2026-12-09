@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `wrangler dev`, and set the same values as Worker
+# secrets (`wrangler secret put <NAME>`) before deploying.
+#
+# Host whose A records may call the fetch API (the server's public mail host).
+ALLOWED_HOST=mail.example.com
+# Bearer token shared with the server's CF_API_TOKEN. Generate: openssl rand -hex 32
+API_TOKEN=change-me
+# Optional Discord webhook for new-mail notifications.
+DISCORD_WEBHOOK=
+# Optional Uptime Kuma push URL for the cron health check.
+KUMA_PUSH_URL=

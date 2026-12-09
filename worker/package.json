@@ -1,0 +1,37 @@
+{
+  "name": "mailbridge-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker side of mailbridge: queue incoming mail, notify Discord, serve the polling API.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "postal-mime": "^2.4.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241205.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ALLOWED_HOST": {
+        "description": "Hostname whose A records may call the fetch API, for example `mail.example.com`."
+      },
+      "API_TOKEN": {
+        "description": "Bearer token the server polls with. Generate one with `openssl rand -hex 32` and put the same value in the server's `CF_API_TOKEN`."
+      },
+      "DISCORD_WEBHOOK": {
+        "description": "Optional Discord webhook URL used for new-mail notifications."
+      },
+      "KUMA_PUSH_URL": {
+        "description": "Optional Uptime Kuma push URL; the minute cron reports whether queued mail is piling up."
+      }
+    }
+  }
+}

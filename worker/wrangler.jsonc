@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mailbridge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": {
+    "enabled": true
+  },
+  // The cron check reports "down" when a message has sat in KV for over two minutes.
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MAIL",
+      // Placeholder: the Deploy to Cloudflare flow, or `wrangler kv namespace create MAIL`,
+      // replaces this with the real namespace id.
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "vars": {
+    // Comma separated. Notifications for these addresses omit the mail content.
+    // Keep in sync with the server's config.env PRIVATE_ADDRESSES.
+    "PRIVATE_ADDRESSES": ""
+  }
+}
