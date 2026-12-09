@@ -24,7 +24,6 @@ client send -> server SMTP -> smtp.mx.cloudflare.net:465 (Cloudflare Email Sendi
 | `src/` | The Bun server: IMAP, SMTP submission, ingest, SQLite + `.eml` store |
 | `worker/` | The Cloudflare Worker: Email Routing handler, KV queue, polling API, Discord |
 | `config.env.example` | Server configuration template |
-| `deploy.sh` | `git pull --ff-only` shortcut |
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bl4zee1g/mailbridge/tree/main/worker)
 
@@ -100,7 +99,7 @@ so clients can be configured by entering an address.
 
 ```sh
 cd ~/data/mailbridge
-./deploy.sh        # git pull --ff-only
+git pull
 ```
 
 Restart the server process afterwards. It reads `config.env` and the certificate on
