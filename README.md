@@ -32,21 +32,6 @@ client send -> server SMTP -> smtp.mx.cloudflare.net:465 (Cloudflare Email Sendi
 The button above clones `worker/` into your GitHub account, provisions the `MAIL`
 KV namespace, asks for the secrets, and deploys through Workers Builds — so a push
 to your copy redeploys automatically.
-
-Manual alternative:
-
-```sh
-cd worker
-bun install
-wrangler kv namespace create MAIL      # put the id into wrangler.jsonc
-wrangler secret put ALLOWED_HOST       # e.g. mail.example.com
-wrangler secret put API_TOKEN          # openssl rand -hex 32
-wrangler secret put DISCORD_WEBHOOK    # optional
-wrangler secret put KUMA_PUSH_URL      # optional
-wrangler secret put PRIVATE_ADDRESSES  # optional, comma separated
-wrangler deploy
-```
-
 Then give the Worker a custom domain (for example `mailbridge.example.com`); that
 URL is the server's `CF_API_URL`. The API is only served to requests whose
 `cf-connecting-ip` is an A record of `ALLOWED_HOST`, and requires the shared
@@ -59,7 +44,7 @@ server follows it without a second list. `spam@<domain>` is a notification-only
 sink: mail to it is pushed to Discord and never stored.
 
 The minute cron pushes to `KUMA_PUSH_URL` and reports down when the oldest queued
-message is older than two minutes.
+message is older than two minutes. (If you use [Uptime Kuma](https://github.com/louislam/uptime-kuma))
 
 ## 2. Route mail to the Worker
 
