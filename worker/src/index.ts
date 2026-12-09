@@ -1,4 +1,5 @@
 import PostalMime, { type Address, type Email } from "postal-mime";
+import { cleanBody } from "./html.ts";
 
 interface Env {
 	/** Temporary store for incoming messages, drained by the homelab server. */
@@ -29,48 +30,7 @@ const MAX_BYTES = 25 * 1024 * 1024;
 const MAIL_STALE_MS = 120_000;
 const MAX_DESC = 3800;
 
-const NAMED: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", zwnj: "", zwj: "" };
-const INVISIBLES =
-	/[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/g;
-
 const clip = (s: string, n: number): string => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-
-function decodeEntities(s: string): string {
-	return s.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));/g, (match, dec, hex, name) => {
-		if (name) return NAMED[String(name).toLowerCase()] ?? match;
-		const cp = dec ? parseInt(dec, 10) : parseInt(hex, 16);
-		try {
-			return String.fromCodePoint(cp);
-		} catch {
-			return "";
-		}
-	});
-}
-
-function stripHtml(s: string): string {
-	return decodeEntities(
-		s
-			.replace(/<!--[\s\S]*?-->/g, "")
-			.replace(/<(\w+)[^>]*display:\s*none[^>]*>[\s\S]*?<\/\1>/gi, "")
-			.replace(/<!doctype[^>]*>/gi, "")
-			.replace(/<(style|script|head|title)\b[\s\S]*?<\/\1>/gi, "")
-			.replace(/<br\s*\/?>|<\/(p|div|tr|h[1-6]|li)>/gi, "\n")
-			.replace(/<[^>]+>/g, ""),
-	);
-}
-
-function cleanBody(email: { text?: string; html?: string }): string {
-	const source = email.text?.trim() || email.html || "";
-	const plain = /<(!doctype|html|head|body|div|table|p|br|style|meta)\b|<!--/i.test(source) ? stripHtml(source) : decodeEntities(source);
-	const body = plain
-		.replace(INVISIBLES, "")
-		.replace(/\r\n/g, "\n")
-		.replace(/[ \t]+\n/g, "\n")
-		.replace(/\n[ \t]+/g, "\n")
-		.replace(/\n{3,}/g, "\n\n")
-		.trim();
-	return body || "*(empty body)*";
-}
 
 function privateAddresses(env: Env): Set<string> {
 	return new Set(
