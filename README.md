@@ -24,7 +24,7 @@ client send -> server SMTP -> smtp.mx.cloudflare.net:465 (Cloudflare Email Sendi
 | `src/` | The Bun server: IMAP, SMTP submission, ingest, SQLite + `.eml` store |
 | `worker/` | The Cloudflare Worker: Email Routing handler, KV queue, polling API, Discord |
 | `config.env.example` | Server configuration template |
-| `deploy.sh` | `git pull` + restart the supervising unit |
+| `deploy.sh` | `git pull --ff-only` shortcut |
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bl4zee1g/mailbridge/tree/main/worker)
 
@@ -94,33 +94,16 @@ your firewall, and map them on the router (993 → `IMAP_PORT`, 465 → `SMTP_PO
 The server also serves autoconfig/autodiscover on `HTTP_PORT` for a reverse proxy,
 so clients can be configured by entering an address.
 
-Example user unit:
-
-```ini
-[Unit]
-Description=mailbridge
-After=network-online.target
-
-[Service]
-WorkingDirectory=%h/data/mailbridge
-ExecStart=/usr/bin/bun src/index.ts
-Restart=always
-
-[Install]
-WantedBy=default.target
-```
-
 ## Updating
 
 ```sh
 cd ~/data/mailbridge
-./deploy.sh                      # git pull --ff-only && systemctl --user restart web.service
-WEB_UNIT=mailbridge.service ./deploy.sh
+./deploy.sh        # git pull --ff-only
 ```
 
-The server reads `config.env` and the certificate on every reconnect/renewal tick,
-so only code changes need the restart. Data lives outside the repo (`$MAIL_DATA`),
-so `git pull` never touches it.
+Restart the server process afterwards. It reads `config.env` and the certificate on
+every reconnect/renewal tick, so only code changes need a restart. Data lives
+outside the repo (`$MAIL_DATA`), so `git pull` never touches it.
 
 ## Configuration
 
