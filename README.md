@@ -54,8 +54,10 @@ URL is the server's `CF_API_URL`. The API is only served to requests whose
 `API_TOKEN`.
 
 Set `PRIVATE_ADDRESSES` as a Worker secret (or a `vars` entry) if you want
-notifications for some recipients to omit the mail body. `spam@<domain>` is a
-notification-only sink: mail to it is pushed to Discord and never stored.
+notifications for some recipients to omit the mail body and their mail to be
+filed unseen. The Worker stamps that decision into the KV metadata, so the
+server follows it without a second list. `spam@<domain>` is a notification-only
+sink: mail to it is pushed to Discord and never stored.
 
 The minute cron pushes to `KUMA_PUSH_URL` and reports down when the oldest queued
 message is older than two minutes.
@@ -112,9 +114,12 @@ See `config.env.example` for the full list. The required keys are `MAIL_HOST`,
 
 Notable behavior:
 
-- Envelope recipients listed in `PRIVATE_ADDRESSES` land unseen in `INBOX`;
-  everything else is stored already read in `Trash`. `TRASH_SUBJECTS` adds
-  case-insensitive subject rules even for private recipients.
+- The Worker stamps each queued message with a `private` flag computed from its
+  `PRIVATE_ADDRESSES` secret, and the server files based on it: private recipients
+  land unseen in `INBOX`, everything else is stored already read in `Trash`.
+  `PRIVATE_ADDRESSES` in `config.env` is only a fallback for messages queued
+  before that flag existed. `TRASH_SUBJECTS` adds case-insensitive subject rules
+  even for private recipients.
 - A message is deleted from Cloudflare only after its `.eml` file is fsynced and
   the SQLite row is committed; redelivery is deduplicated by KV id.
 - Incoming subjects are rewritten to `[To: <address>] <subject>` in the stored copy.

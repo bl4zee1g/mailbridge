@@ -8,6 +8,8 @@ interface Listed {
 	from: string;
 	to: string;
 	ts: number;
+	/** Set by the Worker; absent on messages queued before the flag existed. */
+	private?: boolean;
 }
 
 interface ListResponse {
@@ -32,11 +34,7 @@ export class Ingest {
 	constructor(
 		private cfg: Config,
 		private store: Store,
-	) {
-		if (cfg.importantAddresses.size === 0) {
-			console.warn("[ingest] PRIVATE_ADDRESSES is empty (check ~/data/mail/config.env): every message will be filed as read in Trash");
-		}
-	}
+	) {}
 
 	private async api(path: string, init?: RequestInit): Promise<Response> {
 		return fetch(this.cfg.cfApiUrl + path, {
@@ -66,9 +64,10 @@ export class Ingest {
 					console.error(`[ingest] could not tag subject of ${m.id}: ${e instanceof Error ? e.message : e}`);
 				}
 				const raw = Buffer.concat([Buffer.from(`Return-Path: <${clean(m.from)}>\r\nDelivered-To: ${clean(m.to)}\r\n`), tagged]);
-				// recipients not on the important list, and important ones whose subject matches a trash pattern, are filed already read in Trash
+				// The Worker decides privacy (single source of truth); PRIVATE_ADDRESSES here is only
+				// the fallback for messages queued before the Worker stamped the flag.
 				const rcpt = clean(m.to);
-				const important = this.cfg.importantAddresses.has(rcpt.toLowerCase());
+				const important = m.private ?? this.cfg.importantAddresses.has(rcpt.toLowerCase());
 				let subject = "";
 				if (important && this.cfg.trashSubjects.length > 0) {
 					try {

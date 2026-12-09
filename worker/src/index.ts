@@ -20,6 +20,8 @@ interface MailMeta {
 	to: string;
 	size: number;
 	ts: number;
+	/** True when the recipient is on PRIVATE_ADDRESSES; the server files based on this. */
+	private?: boolean;
 }
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -195,7 +197,13 @@ export default {
 		const raw = await new Response(message.raw).arrayBuffer();
 		const ts = Date.now();
 		const id = `${String(ts).padStart(13, "0")}-${crypto.randomUUID()}`;
-		const meta: MailMeta = { from: message.from, to: message.to, size: raw.byteLength, ts };
+		const meta: MailMeta = {
+			from: message.from,
+			to: message.to,
+			size: raw.byteLength,
+			ts,
+			private: isPrivate(message.to, env),
+		};
 		// spam@ is a notification-only sink: never stored, only pushed to Discord.
 		if (message.to.split("@")[0]?.toLowerCase() === "spam") {
 			if (!env.DISCORD_WEBHOOK) throw new Error("spam: DISCORD_WEBHOOK not set, refusing to store");

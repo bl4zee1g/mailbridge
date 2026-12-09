@@ -30,8 +30,10 @@ wrangler deploy
 ```
 
 `PRIVATE_ADDRESSES` is a comma separated list of recipients whose Discord
-notification omits the body; set it as a secret (or a `vars` entry). Plus-addresses
-are stripped when matching. Keep it in sync with the server's `config.env`.
+notification omits the body; set it as a secret (or a `vars` entry). The same
+check runs when a message is queued, and the result is stored as `private` in
+the KV metadata, so the server files mail by it and needs no second list.
+Plus-addresses are stripped when matching.
 
 For local development, copy `.dev.vars.example` to `.dev.vars` and run
 `bun run dev`. `bun run check` typechecks.
