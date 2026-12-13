@@ -12,6 +12,7 @@
   "scripts": {
     "start": "bun src/index.ts",
     "passwd": "bun src/passwd.ts",
+    "mcp": "bun src/mcp.ts",
     "check": "tsc --noEmit"
   },
   "devDependencies": {

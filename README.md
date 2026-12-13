@@ -92,6 +92,30 @@ Restart the server process afterwards. It reads `config.env` and the certificate
 every reconnect/renewal tick, so only code changes need a restart. Data lives
 outside the repo (`$MAIL_DATA`), so `git pull` never touches it.
 
+## MCP server
+
+`bun src/mcp.ts` speaks MCP over stdio and opens the same store as the IMAP server, so an
+agent can read mailboxes and send mail. It has no new dependencies and needs no new config.
+
+Tools: `list_mailboxes`, `list_messages`, `get_message`, `search_messages`, `send_email`.
+Sending follows the same sender rules as SMTP submission, relays through Cloudflare Email
+Sending, and files a copy in `Sent`. It refuses to run without `CF_SMTP_TOKEN`.
+
+The process runs where `$MAIL_DATA` lives. When your client is on another machine, wrap it
+over SSH (key auth) so the tool talks to the homelab:
+
+```json
+"mailbridge": {
+  "type": "stdio",
+  "command": "ssh",
+  "args": ["-o", "BatchMode=yes", "user@host", "bun", "/home/user/data/mailbridge/src/mcp.ts"]
+}
+```
+
+Reads and sends are safe beside the running server. It intentionally does not change flags
+or move mail: the running IMAP server's change tracking is in-process, so such edits would
+not reach connected clients until restart.
+
 ## Configuration
 
 See `config.env.example` for the full list. The required keys are `MAIL_HOST`,

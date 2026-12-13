@@ -63,7 +63,7 @@ function set(p: Split, name: string, text: string): void {
 }
 
 /** RFC 2047 / folding: plain ASCII stays readable, anything else becomes UTF-8 encoded words (<= 75 chars each). */
-function encodeSubject(subject: string, eol: string): string {
+export function encodeSubject(subject: string, eol: string): string {
 	if (/^[\x20-\x7e]*$/.test(subject)) {
 		const words = subject.split(" ");
 		const lines: string[] = [];
